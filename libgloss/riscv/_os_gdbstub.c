@@ -921,6 +921,7 @@ void __gdbstub_boot (void) {
 	// Load transients over this word must start from zero, see the rendezvous
 	// derivation at RENDEZVOUS_MAGIC: a stale value would hold the magic's
 	// upper bytes, which a partial write could complete into a hart's target.
+	extern volatile uintptr_t __ncpu_rendezvous;
 	__ncpu_rendezvous = 0;
 	uintptr_t sp;
 	__asm__ __volatile__ ("mv %0, sp" : "=r"(sp));
