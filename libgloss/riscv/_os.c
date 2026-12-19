@@ -607,9 +607,9 @@ uintptr_t _ncpu (void) {
 
 // Reset the system through the interrupt controller; it never returns.
 // Interrupts are disabled first so that the local interrupt handlers do
-// not interleave with the request, which is retried until the controller
-// accepts it, as another cpu can have a transaction open at any moment;
-// no lock is taken, a preempted thread may be holding irqctrl_lock.
+// not interleave with the request, which the controller honors even while
+// another cpu has a transaction open; no lock is taken, a preempted thread
+// may be holding irqctrl_lock.
 // Retained through the linker garbage collection so that gdb can always
 // set the pc to it; "used" alone does not keep a section from being
 // garbage collected.
