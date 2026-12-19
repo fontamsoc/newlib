@@ -202,10 +202,13 @@ typedef struct {
 	// Above valid only when interrupting a thread or the handling of a trap.
 	uintptr_t scratch, status, epc;
 	uintptr_t tval, tval2, cause;
-	// Padding which insures that sizeof(_savedctx_t) is a multiple of 16,
+	// fcsr in bits 7:0 and vxsat in bit 8, which belong to the thread;
+	// saved only by the context switch, not by the trap entry; a cpu
+	// without these csrs reads them null and ignores their writes.
+	// The field also insures that sizeof(_savedctx_t) is a multiple of 16,
 	// so that trap and context-switch frames preserve the RISC-V required
 	// stack alignment for the C functions they call.
-	uintptr_t pad;
+	uintptr_t ucsr;
 } _savedctx_t;
 
 typedef struct {
@@ -231,7 +234,7 @@ typedef struct {
 	bool pin; // When true, the thread does not migrate.
 	uintptr_t irq_disabled; // For this thread, when null IRQs are enabled, otherwise they are disabled.
 	// Pointer to context-switch save area; where only following fields are used:
-	// ra, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, scratch, status.
+	// ra, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, scratch, status, ucsr.
 	_savedctx_t *savedctx;
 } _thread_t; // Its size must be a multiple of sizeof(uintptr_t).
 

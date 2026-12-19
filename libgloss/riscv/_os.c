@@ -793,6 +793,7 @@ _thread_t *_thread_create (void* stack, uintptr_t stacksz, void (*entry)(void *a
 	thrd->savedctx->s1 = (uintptr_t)entry;
 	thrd->savedctx->scratch = 0;
 	thrd->savedctx->status = 0x8; // Set mstatus.mie to have IRQs initially enabled.
+	thrd->savedctx->ucsr = 0; // fcsr and vxsat initially null.
 	return thrd;
 }
 

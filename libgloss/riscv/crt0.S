@@ -443,6 +443,14 @@ __switchctx:
   csrr  t2, mstatus
   REG_S t2, SAVEDCTX_STATUS(sp)
 3:
+  /* Save fcsr and vxsat, which the trap context does not hold, for
+     either way the thread got here: fcsr in bits 7:0 and vxsat in
+     bit 8 of SAVEDCTX_UCSR; a cpu without them reads them null. */
+  csrr  t0, 0x003 /* fcsr */
+  csrr  t1, 0x009 /* vxsat */
+  slli  t1, t1, 8
+  or    t0, t0, t1
+  REG_S t0, SAVEDCTX_UCSR(sp)
   /* Publish that the context is fully saved; a CPU wanting to resume
      this thread spinwaits on it below, so that it cannot restore a
      stale or partially saved context. */
@@ -474,6 +482,15 @@ __switchctx:
   REG_S x0, THREAD_CTXSAVED(tp)
 
   REG_L sp, THREAD_SAVEDCTX(tp)
+
+  /* Restore fcsr and vxsat, saved above, before any way to resume the
+     thread below, and before its mstatus, so that no trap taken in-between
+     can save the values of the previous thread as its own; fcsr ignores
+     bit 8, which holds vxsat, and a cpu without them ignores their writes. */
+  REG_L t0, SAVEDCTX_UCSR(sp)
+  csrw  0x003, t0 /* fcsr */
+  srli  t0, t0, 8
+  csrw  0x009, t0 /* vxsat */
 
   REG_L t1, SAVEDCTX_SCRATCH(sp)
   /* If the thread mscratch is non-null, restore from trap context */

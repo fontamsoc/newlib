@@ -57,6 +57,7 @@ void main (void) {
 	OFFSET(SAVEDCTX_TVAL,    _savedctx_t, tval);
 	OFFSET(SAVEDCTX_TVAL2,   _savedctx_t, tval2);
 	OFFSET(SAVEDCTX_CAUSE,   _savedctx_t, cause);
+	OFFSET(SAVEDCTX_UCSR,    _savedctx_t, ucsr);
 
 	DEFINE(SAVEDCTX_SIZE, sizeof(_savedctx_t));
 
